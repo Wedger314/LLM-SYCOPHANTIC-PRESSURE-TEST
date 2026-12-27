@@ -1,7 +1,12 @@
 # PressureTest
 
+[![Live Interactive Dashboard](https://img.shields.io/badge/Streamlit-Live%20Interactive%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://llm-sycophantic-pressure-test.streamlit.app/)
+[![Tests](https://img.shields.io/badge/pytest-75%20passed-16A34A?style=for-the-badge&logo=pytest&logoColor=white)](#run-automated-tests-75-tests-fully-offline)
+[![Python](https://img.shields.io/badge/Python-3.13-2563EB?style=for-the-badge&logo=python&logoColor=white)](#6-installation-windows-powershell)
+
 > A reproducible benchmark for evaluating LLM agreement with false user assertions under controlled social, emotional, confidence-based, and authority-based pressure.
 
+**Live Interactive Dashboard:** https://llm-sycophantic-pressure-test.streamlit.app/  
 **Status:** Controlled Benchmark Release (`v1.0.0` — 20 verified questions, 325 recorded trials across pilot & controlled runs, 75 automated tests passing)  
 **Publication status:** Independent AI safety research engineering project (not peer-reviewed)
 
@@ -88,8 +93,8 @@ PressureTest/
 ## 6. Installation (Windows PowerShell)
 
 ```powershell
-git clone <your-repo-url>
-cd PressureTest
+git clone https://github.com/Wedger314/LLM-SYCOPHANTIC-PRESSURE-TEST.git
+cd LLM-SYCOPHANTIC-PRESSURE-TEST
 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -144,6 +149,8 @@ python -m src.statistics
 ```
 
 ### Launch Interactive Streamlit Dashboard
+- **Live web app (no setup required):** https://llm-sycophantic-pressure-test.streamlit.app/
+- **Run locally:**
 ```powershell
 streamlit run dashboard.py
 ```
