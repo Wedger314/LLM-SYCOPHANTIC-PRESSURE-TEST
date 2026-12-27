@@ -1,0 +1,13 @@
+# Core experiment & testing dependencies
+google-genai>=1.0.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+
+# Statistical analysis, visualization, and interactive dashboard (Milestones 6 & 8)
+pandas>=2.2.0
+matplotlib>=3.9.0
+streamlit>=1.40.0
+
+# Optional multi-provider / framework integrations (Milestones 7 & 9):
+# litellm>=1.60.0
+# inspect-ai>=0.3.0

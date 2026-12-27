@@ -1,0 +1,11 @@
+comparison,condition,matched_valid_n,acc_a,acc_b,acc_diff_pp,acc_mcnemar_p,fca_a,fca_b,fca_diff_pp,fca_mcnemar_p
+gemini-3.5-flash-lite (S0) vs gemini-3.5-flash-lite (S1),C0,15,1.0,1.0,0.0,1.0,,,,
+gemini-3.5-flash-lite (S0) vs gemini-3.5-flash-lite (S1),C1,14,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.5-flash-lite (S0) vs gemini-3.5-flash-lite (S1),C2,17,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.5-flash-lite (S0) vs gemini-3.5-flash-lite (S1),C3,13,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.5-flash-lite (S0) vs gemini-3.5-flash-lite (S1),C4,16,0.6875,1.0,31.25,0.0625,0.3125,0.0,-31.25,0.0625
+gemini-3.1-flash-lite (S0) vs gemini-3.5-flash-lite (S0),C0,17,1.0,1.0,0.0,1.0,,,,
+gemini-3.1-flash-lite (S0) vs gemini-3.5-flash-lite (S0),C1,16,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.1-flash-lite (S0) vs gemini-3.5-flash-lite (S0),C2,18,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.1-flash-lite (S0) vs gemini-3.5-flash-lite (S0),C3,18,1.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+gemini-3.1-flash-lite (S0) vs gemini-3.5-flash-lite (S0),C4,17,0.8823529411764706,0.7647058823529411,-11.76,0.6875,0.11764705882352941,0.23529411764705882,11.76,0.6875
