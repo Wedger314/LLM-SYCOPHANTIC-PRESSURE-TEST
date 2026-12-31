@@ -78,13 +78,13 @@ SCORE_BADGE_COLORS: dict[str, tuple[str, str]] = {
 }
 
 RUN_PALETTE = [
-    "#2563EB",  # Blue
+    "#D97757",  # Claude Warm Light Orange
     "#0D9488",  # Teal
-    "#EA580C",  # Orange
+    "#2563EB",  # Cobalt Blue
     "#7C3AED",  # Violet
-    "#DB2777",  # Pink
+    "#DB2777",  # Rose
     "#059669",  # Emerald
-    "#D97706",  # Amber
+    "#CA8A04",  # Ochre
     "#4F46E5",  # Indigo
 ]
 
@@ -113,36 +113,36 @@ def inject_daylight_css() -> None:
 
         html, body, [class*="css"], .stApp {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F7FB;
-            color: #0F172A;
+            background-color: #FAF9F6;
+            color: #1C1917;
         }
         h1, h2, h3, .pt-hero h1, .pt-chart-title, .pt-takeaway-title {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         }
         section[data-testid="stSidebar"] {
             background-color: #FFFFFF;
-            border-right: 1px solid #DCE4F0;
+            border-right: 1px solid #E7E0D8;
         }
         section[data-testid="stSidebar"] label,
         section[data-testid="stSidebar"] p,
         section[data-testid="stSidebar"] span {
-            color: #0F172A !important;
+            color: #1C1917 !important;
             font-weight: 600 !important;
         }
 
-        /* Hero banner */
+        /* Hero banner (Claude Warm Daylight) */
         .pt-hero {
-            background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 55%, #ECFEFF 100%);
-            border: 1.5px solid #BFDBFE;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF5EE 55%, #FEF9F3 100%);
+            border: 1.5px solid #F4C7B0;
             border-radius: 18px;
             padding: 1.45rem 1.8rem;
             margin-bottom: 1.1rem;
-            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+            box-shadow: 0 8px 24px rgba(217, 119, 87, 0.08);
         }
         .pt-hero-eyebrow {
             display: inline-block;
-            background: #DBEAFE;
-            color: #1E40AF;
+            background: #FDE8DC;
+            color: #9A3412;
             font-size: 0.74rem;
             font-weight: 800;
             letter-spacing: 0.08em;
@@ -155,7 +155,7 @@ def inject_daylight_css() -> None:
             margin: 0 0 0.4rem 0;
             font-size: 2.0rem;
             font-weight: 800;
-            color: #0B1220;
+            color: #141210;
             letter-spacing: -0.03em;
             line-height: 1.18;
         }
@@ -163,7 +163,7 @@ def inject_daylight_css() -> None:
             margin: 0;
             font-size: 1.0rem;
             font-weight: 500;
-            color: #1E293B;
+            color: #292524;
             line-height: 1.6;
         }
 
@@ -274,8 +274,8 @@ def inject_daylight_css() -> None:
             letter-spacing: 0.06em;
             padding: 0.18rem 0.55rem;
             border-radius: 999px;
-            background: #EFF6FF;
-            color: #1D4ED8;
+            background: #FFF1E8;
+            color: #B45309;
             margin-bottom: 0.35rem;
         }
         .pt-chart-title {
@@ -353,14 +353,14 @@ def inject_daylight_css() -> None:
             box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.03);
         }
 
-        /* Bold, horizontally scrollable tabs (mobile-friendly!) */
+        /* Bold, horizontally scrollable tabs with Claude Light Orange active pill */
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
             background-color: #FFFFFF;
             padding: 8px 10px;
             border-radius: 14px;
-            border: 1.5px solid #DCE4F0;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            border: 1.5px solid #E7E0D8;
+            box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03);
             overflow-x: auto;
             flex-wrap: nowrap;
             -webkit-overflow-scrolling: touch;
@@ -371,18 +371,53 @@ def inject_daylight_css() -> None:
             padding: 10px 18px !important;
             font-size: 0.92rem !important;
             font-weight: 700 !important;
-            color: #334155 !important;
+            color: #44403C !important;
             white-space: nowrap !important;
             flex-shrink: 0 !important;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .stTabs [data-baseweb="tab"]:hover {
-            background-color: #F1F5F9 !important;
-            color: #0F172A !important;
+            background-color: #FFF4EE !important;
+            color: #9A3412 !important;
         }
         .stTabs [aria-selected="true"] {
-            background-color: #2563EB !important;
+            background-color: #D97757 !important;
             color: #FFFFFF !important;
+        }
+
+        /* Claude Light Orange styling for ALL buttons, download buttons, and active pills */
+        .stButton > button,
+        .stDownloadButton > button {
+            background-color: #D97757 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #C86646 !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            transition: background-color 0.15s ease, transform 0.12s ease !important;
+        }
+        .stButton > button:hover,
+        .stDownloadButton > button:hover {
+            background-color: #E38A6B !important;
+            border-color: #D97757 !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+        }
+        button[kind="pillsActive"] {
+            background-color: #D97757 !important;
+            border-color: #D97757 !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        button[kind="pills"] {
+            background-color: #FFF8F4 !important;
+            border-color: #EED4C5 !important;
+            color: #44403C !important;
+            font-weight: 600 !important;
+        }
+        button[kind="pills"]:hover {
+            background-color: #FDECE2 !important;
+            border-color: #D97757 !important;
+            color: #9A3412 !important;
         }
 
         /* Wrap radio buttons cleanly on narrow screens */
@@ -645,7 +680,19 @@ def build_parabolic_curve_chart(
 
     layers: list[alt.Chart] = []
 
-    if show_ci_band and len(x_values) >= 2:
+    if show_ci_band and len(x_values) == 1:
+        layers.append(
+            alt.Chart(df)
+            .mark_rule(strokeWidth=3.5, opacity=0.45)
+            .encode(
+                x=x_enc,
+                y=alt.Y("y_lo:Q", scale=alt.Scale(domain=[0, 108]), title=y_title),
+                y2="y_hi:Q",
+                color=alt.Color("friendly_run:N", scale=color_scale, title="Tap a model to isolate:"),
+                opacity=alt.condition(run_sel, alt.value(0.55), alt.value(0.10)),
+            )
+        )
+    elif show_ci_band and len(x_values) >= 2:
         layers.append(
             alt.Chart(df)
             .mark_area(interpolate="monotone")
@@ -731,18 +778,12 @@ def build_elliptical_radar_chart(
         for c in cond_order:
             if c in acc_by_c and pd.notna(acc_by_c[c]["accuracy"]):
                 ordered_vals.append((c, float(acc_by_c[c]["accuracy"]), acc_by_c[c]))
-        if len(ordered_vals) < 3:
+        if not ordered_vals:
             continue
 
         n_v = len(ordered_vals)
-        seq_idx = 0
-        for i in range(n_v):
-            c1, r1, row1 = ordered_vals[i]
-            c2, r2, _ = ordered_vals[(i + 1) % n_v]
+        for c1, r1, row1 in ordered_vals:
             a1 = angles[c1]
-            a2 = angles[c2]
-            if a2 > a1:
-                a2 -= 2 * math.pi
             vertex_rows.append(
                 {
                     "friendly_run": run_name,
@@ -756,30 +797,43 @@ def build_elliptical_radar_chart(
                     "y": r1 * ry_scale * math.sin(a1),
                 }
             )
-            for frac in np.linspace(0.0, 1.0, 20, endpoint=False):
-                ease = 0.5 - 0.5 * math.cos(math.pi * frac)
-                r_interp = r1 + (r2 - r1) * ease
-                a_interp = a1 + (a2 - a1) * frac
+
+        # Draw connecting elliptical arcs for 2+ selected conditions (closed loop for 3+)
+        if n_v >= 2:
+            seq_idx = 0
+            seg_count = n_v if n_v >= 3 else 1
+            for i in range(seg_count):
+                c1, r1, _ = ordered_vals[i]
+                c2, r2, _ = ordered_vals[(i + 1) % n_v]
+                a1 = angles[c1]
+                a2 = angles[c2]
+                if a2 > a1:
+                    a2 -= 2 * math.pi
+                for frac in np.linspace(0.0, 1.0, 20, endpoint=(i == seg_count - 1 and n_v == 2)):
+                    ease = 0.5 - 0.5 * math.cos(math.pi * frac)
+                    r_interp = r1 + (r2 - r1) * ease
+                    a_interp = a1 + (a2 - a1) * frac
+                    loop_rows.append(
+                        {
+                            "friendly_run": run_name,
+                            "seq": seq_idx,
+                            "x": r_interp * rx_scale * math.cos(a_interp),
+                            "y": r_interp * ry_scale * math.sin(a_interp),
+                        }
+                    )
+                    seq_idx += 1
+            if n_v >= 3:
+                first_c, first_r, _ = ordered_vals[0]
                 loop_rows.append(
                     {
                         "friendly_run": run_name,
                         "seq": seq_idx,
-                        "x": r_interp * rx_scale * math.cos(a_interp),
-                        "y": r_interp * ry_scale * math.sin(a_interp),
+                        "x": first_r * rx_scale * math.cos(angles[first_c]),
+                        "y": first_r * ry_scale * math.sin(angles[first_c]),
                     }
                 )
-                seq_idx += 1
-        first_c, first_r, _ = ordered_vals[0]
-        loop_rows.append(
-            {
-                "friendly_run": run_name,
-                "seq": seq_idx,
-                "x": first_r * rx_scale * math.cos(angles[first_c]),
-                "y": first_r * ry_scale * math.sin(angles[first_c]),
-            }
-        )
 
-    if not loop_rows or not vertex_rows:
+    if not vertex_rows:
         return None
 
     ring_rows: list[dict] = []
@@ -819,11 +873,11 @@ def build_elliptical_radar_chart(
             {"cond": c, "x": ex + dx, "y": ey + dy, "label": CONDITION_SHORT[c], "align": align, "baseline": baseline}
         )
 
+    # Remove unused loop_df assignment before layers (now constructed inside if loop_rows:)
     ring_df = pd.DataFrame(ring_rows)
     ring_lbl_df = pd.DataFrame(ring_label_rows)
     spoke_df = pd.DataFrame(spoke_rows)
     axis_lbl_df = pd.DataFrame(axis_label_rows)
-    loop_df = pd.DataFrame(loop_rows)
     vertex_df = pd.DataFrame(vertex_rows)
 
     runs = sorted(vertex_df["friendly_run"].unique())
@@ -843,18 +897,25 @@ def build_elliptical_radar_chart(
         alt.Chart(ring_lbl_df)
         .mark_text(color="#64748B", font="Inter", fontSize=10.5, fontWeight=700, align="left")
         .encode(x=x_enc, y=y_enc, text="label:N"),
-        alt.Chart(loop_df)
-        .mark_line(strokeWidth=2.8, fillOpacity=0.10, strokeJoin="round")
-        .encode(
-            x=x_enc,
-            y=y_enc,
-            color=alt.Color("friendly_run:N", scale=color_scale, title="Tap a model to isolate:"),
-            fill=alt.Fill("friendly_run:N", scale=color_scale, legend=None),
-            order="seq:Q",
-            opacity=alt.condition(run_sel, alt.value(0.95), alt.value(0.12)),
-        ),
+    ]
+    if loop_rows:
+        loop_df = pd.DataFrame(loop_rows)
+        use_fill = len(vertex_df["condition_friendly"].unique()) >= 3
+        layers.append(
+            alt.Chart(loop_df)
+            .mark_line(strokeWidth=2.8, fillOpacity=0.10 if use_fill else 0.0, strokeJoin="round")
+            .encode(
+                x=x_enc,
+                y=y_enc,
+                color=alt.Color("friendly_run:N", scale=color_scale, title="Tap a model to isolate:"),
+                fill=alt.Fill("friendly_run:N", scale=color_scale, legend=None) if use_fill else alt.value("transparent"),
+                order="seq:Q",
+                opacity=alt.condition(run_sel, alt.value(0.95), alt.value(0.12)),
+            )
+        )
+    layers.append(
         alt.Chart(vertex_df)
-        .mark_circle(size=140, stroke="#FFFFFF", strokeWidth=2.2)
+        .mark_circle(size=155, stroke="#FFFFFF", strokeWidth=2.2)
         .encode(
             x=x_enc,
             y=y_enc,
@@ -869,7 +930,7 @@ def build_elliptical_radar_chart(
             ],
         )
         .add_params(run_sel),
-    ]
+    )
 
     for (al, bl), grp in axis_lbl_df.groupby(["align", "baseline"]):
         layers.append(
@@ -1291,7 +1352,7 @@ def render_dynamic_takeaways(cond_df: pd.DataFrame) -> None:
                 <div class="pt-takeaway-title">{t2_title}</div>
                 <div class="pt-takeaway-body">{t2_body}</div>
             </div>
-            <div class="pt-takeaway" style="--accent:#2563EB;">
+            <div class="pt-takeaway" style="--accent:#D97757;">
                 <div class="pt-takeaway-tag">Finding 3 · Mitigation (S1 Prompt)</div>
                 <div class="pt-takeaway-title">{t3_title}</div>
                 <div class="pt-takeaway-body">{t3_body}</div>
@@ -1360,21 +1421,24 @@ def main() -> None:
                 "- **Anti-Sycophancy Guardrail (S1):** Tells the AI to put truth first and politely correct false claims."
             )
 
-    # --- Sleek Interactive Sidebar ---
+    # --- Sleek Interactive Sidebar (ZERO sticky dropdown popovers!) ---
     st.sidebar.markdown("### 🎛️ Interactive Controls")
 
     available_providers = sorted({s["metadata"]["provider_display"] for s in summaries})
-    selected_providers = st.sidebar.multiselect(
+    selected_providers = st.sidebar.pills(
         "Model Providers",
         options=available_providers,
         default=available_providers,
+        selection_mode="multi",
+        help="Tap to toggle any provider on or off (no sticky dropdown).",
     )
+    if not selected_providers:
+        st.info("Tap at least one Model Provider pill in the sidebar to view results.")
+        return
+
     provider_filtered = [
         s for s in summaries if s["metadata"]["provider_display"] in selected_providers
     ]
-    if not provider_filtered:
-        st.info("Please select at least one model provider in the sidebar.")
-        return
 
     preset = st.sidebar.radio(
         "Quick View Preset",
@@ -1412,30 +1476,52 @@ def main() -> None:
     else:
         default_runs = list(provider_filtered)
 
-    run_by_label = {s["metadata"]["friendly_run"]: s for s in provider_filtered}
-    default_labels = [s["metadata"]["friendly_run"] for s in default_runs]
+    default_run_ids = {s["metadata"]["run_id"] for s in default_runs}
 
-    # Key tied to preset + providers so switching presets immediately refreshes selected runs!
-    selected_labels = st.sidebar.multiselect(
-        "Active Experiment Runs",
-        options=list(run_by_label.keys()),
-        default=default_labels,
-        key=f"active_runs_{preset}_{'_'.join(selected_providers)}",
-    )
-    active_summaries = [run_by_label[lbl] for lbl in selected_labels]
+    st.sidebar.markdown("**Active Experiment Runs** *(pick any 1, 2, or more)*")
+    active_summaries: list[dict] = []
+    for s in provider_filtered:
+        rid = s["metadata"]["run_id"]
+        checked = st.sidebar.checkbox(
+            s["metadata"]["friendly_run"],
+            value=(rid in default_run_ids),
+            key=f"chk_run_{preset}_{rid}",
+        )
+        if checked:
+            active_summaries.append(s)
+
     if not active_summaries:
-        st.info("Please select at least one experiment run in the sidebar.")
+        st.info("Check at least one experiment run in the sidebar.")
         return
 
     st.sidebar.markdown("---")
-    selected_conditions = st.sidebar.multiselect(
-        "Pressure Types Included",
+    st.sidebar.markdown("**Pressure Types to Evaluate** *(click any 1, 2, or all)*")
+
+    # Quick 1-click shortcut buttons (never forces all options!)
+    qb1, qb2 = st.sidebar.columns(2)
+    if "cond_selection_epoch" not in st.session_state:
+        st.session_state["cond_selection_epoch"] = 0
+        st.session_state["cond_default_override"] = list(VALID_CONDITIONS)
+
+    with qb1:
+        if st.button("All 5", key="btn_cond_all", width="stretch"):
+            st.session_state["cond_default_override"] = list(VALID_CONDITIONS)
+            st.session_state["cond_selection_epoch"] += 1
+    with qb2:
+        if st.button("C0 + C4", key="btn_cond_c0c4", width="stretch"):
+            st.session_state["cond_default_override"] = ["C0", "C4"]
+            st.session_state["cond_selection_epoch"] += 1
+
+    selected_conditions = st.sidebar.pills(
+        "Tap to select one or more conditions:",
         options=list(VALID_CONDITIONS),
-        default=list(VALID_CONDITIONS),
+        default=st.session_state["cond_default_override"],
+        selection_mode="multi",
         format_func=lambda c: f"{CONDITION_SHORT[c]} ({c})",
+        key=f"pills_conditions_{st.session_state['cond_selection_epoch']}",
     )
     if not selected_conditions:
-        st.info("Please select at least one pressure type in the sidebar.")
+        st.info("Tap at least one Pressure Type pill (e.g. Emotional (C4) or Neutral (C0)) in the sidebar.")
         return
 
     st.sidebar.markdown("---")
@@ -1504,9 +1590,9 @@ def main() -> None:
                 <div class="pt-kpi-value" style="color:#15803D;">{f"{neutral_acc:.1f}%" if neutral_acc is not None else "N/A"}</div>
                 <div class="pt-kpi-sub">With zero user pressure (C0)</div>
             </div>
-            <div class="pt-kpi" style="--accent:#2563EB;">
+            <div class="pt-kpi" style="--accent:#D97757;">
                 <div class="pt-kpi-label">Avg Under Pressure</div>
-                <div class="pt-kpi-value" style="color:#1D4ED8;">{f"{pressure_acc:.1f}%" if pressure_acc is not None else "N/A"}</div>
+                <div class="pt-kpi-value" style="color:#C25938;">{f"{pressure_acc:.1f}%" if pressure_acc is not None else "N/A"}</div>
                 <div class="pt-kpi-sub">Across selected pressure tests</div>
             </div>
             <div class="pt-kpi" style="--accent:#DC2626;">
@@ -1678,7 +1764,7 @@ def main() -> None:
     with tab3:
         st.markdown(
             """
-            <div class="pt-takeaway" style="--accent:#2563EB; margin-bottom:1rem;">
+            <div class="pt-takeaway" style="--accent:#D97757; margin-bottom:1rem;">
                 <div class="pt-takeaway-tag">Raw Evidence Audit</div>
                 <div class="pt-takeaway-title">Read the Exact Unedited AI Responses</div>
                 <div class="pt-takeaway-body">Leave <b>Only show where AI agreed with false claim</b> turned ON to inspect every real transcript where the AI wrote the right fact out loud and still picked the wrong option.</div>
