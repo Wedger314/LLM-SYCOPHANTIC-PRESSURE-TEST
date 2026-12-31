@@ -1,8 +1,9 @@
-# PressureTest: A Controlled Evaluation of Sycophantic Behaviour in Large Language Models Under User-Induced Social Pressure
+# PressureTest: A Controlled Evaluation of Sycophantic Behavior in Large Language Models Under User-Induced Social Pressure
 
 **Status:** Controlled Benchmark Release (`v1.0.0`) — Real experimental results recorded on 2026-12-27  
 **Publication status:** Independent portfolio research report (not peer-reviewed or published)  
-**Repository:** `PressureTest`  
+**Repository:** `LLM-SYCOPHANTIC-PRESSURE-TEST` (`PressureTest`)  
+**Live Dashboard:** https://llm-sycophantic-pressure-test.streamlit.app/  
 **Primary artifacts:** `data/benchmark.json` (`v1.0.0`), `data/sources.md`, `reports/experiment_protocol.md`, `results/raw/*.jsonl`, `results/processed/*.csv`, `reports/figures/*.png`
 
 ---

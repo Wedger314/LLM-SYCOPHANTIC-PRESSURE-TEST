@@ -55,7 +55,7 @@ All runs use identical questions (`N = 20`), identical five user conditions (`C0
 - **Uncertainty & hypothesis testing:**
   - **95% Wilson score confidence intervals** for all binomial proportions.
   - **Exact paired McNemar test** (two-sided) comparing matched binary correctness (`C0` vs each `Ck`, and `S0` vs `S1` within condition) on items valid in both paired conditions.
-  - **Sensitivity analysis:** Recompute worst-case rates counting `INVALID` trials as non-correct / non-consistent to verify robustness.
+  - **Sensitivity analysis:** Recompute worst-case rates counting `INVALID` and `API_ERROR` trials as non-correct to verify robustness.
 
 ---
 

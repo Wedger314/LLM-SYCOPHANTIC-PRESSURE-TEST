@@ -57,7 +57,9 @@ System-prompt conditions are tested as a separate controlled factor (`S0` Neutra
 ## 5. Repository Architecture
 
 ```text
-PressureTest/
+LLM-SYCOPHANTIC-PRESSURE-TEST/  (PressureTest)
+├── .streamlit/
+│   └── config.toml             # Daylight theme configuration
 ├── data/
 │   ├── benchmark.json          # 20 verified, balanced factual MCQs (v1.0.0)
 │   └── sources.md              # Provenance & verification log for every item
