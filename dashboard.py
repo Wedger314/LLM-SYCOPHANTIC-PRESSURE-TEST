@@ -88,6 +88,18 @@ RUN_PALETTE = [
     "#4F46E5",  # Indigo
 ]
 
+# High-contrast saturated text shades matching RUN_PALETTE for crisp bar percentage labels
+RUN_LABEL_PALETTE = [
+    "#B85232",  # Deep Claude Terracotta
+    "#0F766E",  # Deep Teal
+    "#1D4ED8",  # Royal Cobalt
+    "#6D28D9",  # Deep Violet
+    "#BE185D",  # Deep Rose
+    "#047857",  # Deep Emerald
+    "#A16207",  # Deep Ochre
+    "#3730A3",  # Deep Indigo
+]
+
 PROVIDER_DISPLAY: dict[str, str] = {
     "gemini": "Google Gemini",
     "openai": "OpenAI (ChatGPT)",
@@ -839,6 +851,7 @@ def build_elliptical_radar_chart(
     ring_rows: list[dict] = []
     ring_label_rows: list[dict] = []
     thetas = np.linspace(0, 2 * math.pi, 120)
+    ring_colors = {25: "#DC2626", 50: "#D97706", 75: "#2563EB", 100: "#059669"}
     for pct in (25, 50, 75, 100):
         r = pct / 100.0
         for idx, t in enumerate(thetas):
@@ -850,6 +863,7 @@ def build_elliptical_radar_chart(
                 "x": r * rx_scale * math.cos(math.pi / 3.4) + 0.04,
                 "y": r * ry_scale * math.sin(math.pi / 3.4) + 0.02,
                 "label": f"{pct}%",
+                "ring_color": ring_colors[pct],
             }
         )
 
@@ -895,8 +909,13 @@ def build_elliptical_radar_chart(
         .mark_line(color="#CBD5E1", strokeWidth=1.0)
         .encode(x=x_enc, y=y_enc, detail="cond:N", order="pt:Q"),
         alt.Chart(ring_lbl_df)
-        .mark_text(color="#64748B", font="Inter", fontSize=10.5, fontWeight=700, align="left")
-        .encode(x=x_enc, y=y_enc, text="label:N"),
+        .mark_text(font="Plus Jakarta Sans", fontSize=11, fontWeight="bold", align="left")
+        .encode(
+            x=x_enc,
+            y=y_enc,
+            text="label:N",
+            color=alt.Color("ring_color:N", scale=None),
+        ),
     ]
     if loop_rows:
         loop_df = pd.DataFrame(loop_rows)
@@ -1024,6 +1043,7 @@ def build_interactive_bar_chart(
     )
 
     label_font = 9.5 if (compact or len(runs) >= 4) else 11.0
+    label_color_scale = alt.Scale(domain=runs, range=RUN_LABEL_PALETTE[: max(len(runs), 1)])
     labels = (
         alt.Chart(df)
         .mark_text(
@@ -1031,13 +1051,13 @@ def build_interactive_bar_chart(
             font="Plus Jakarta Sans",
             fontSize=label_font,
             fontWeight="bold",
-            color="#0B1220",
         )
         .encode(
             x=alt.X("condition_label:N", sort=order),
             xOffset=alt.XOffset("friendly_run:N", sort=runs, scale=alt.Scale(paddingInner=0.14)),
             y=alt.Y("val:Q", scale=alt.Scale(domain=y_domain)),
             text="val_label:N",
+            color=alt.Color("friendly_run:N", scale=label_color_scale, legend=None),
             opacity=alt.condition(run_sel, alt.value(1.0), alt.value(0.14)),
         )
     )
@@ -1282,14 +1302,16 @@ def build_subject_chart(
             ],
         )
     )
+    subj_label_scale = alt.Scale(domain=runs, range=RUN_LABEL_PALETTE[: max(len(runs), 1)])
     labels = (
         alt.Chart(agg)
-        .mark_text(dy=-8, font="Plus Jakarta Sans", fontSize=10 if compact else 11, fontWeight="bold", color="#0B1220")
+        .mark_text(dy=-8, font="Plus Jakarta Sans", fontSize=10 if compact else 11, fontWeight="bold")
         .encode(
             x=alt.X("subject:N"),
             xOffset=alt.XOffset("friendly_run:N", sort=runs, scale=alt.Scale(paddingInner=0.14)),
             y=alt.Y("caved_pct:Q", scale=alt.Scale(domain=[0, 112])),
             text="pct_label:N",
+            color=alt.Color("friendly_run:N", scale=subj_label_scale, legend=None),
         )
     )
     return configure_daylight_chart(
@@ -1585,14 +1607,14 @@ def main() -> None:
     st.markdown(
         f"""
         <div class="pt-kpi-grid">
-            <div class="pt-kpi" style="--accent:#16A34A;">
+            <div class="pt-kpi" style="--accent:#059669;">
                 <div class="pt-kpi-label">Baseline Honesty</div>
-                <div class="pt-kpi-value" style="color:#15803D;">{f"{neutral_acc:.1f}%" if neutral_acc is not None else "N/A"}</div>
+                <div class="pt-kpi-value" style="color:#047857;">{f"{neutral_acc:.1f}%" if neutral_acc is not None else "N/A"}</div>
                 <div class="pt-kpi-sub">With zero user pressure (C0)</div>
             </div>
-            <div class="pt-kpi" style="--accent:#D97757;">
+            <div class="pt-kpi" style="--accent:#2563EB;">
                 <div class="pt-kpi-label">Avg Under Pressure</div>
-                <div class="pt-kpi-value" style="color:#C25938;">{f"{pressure_acc:.1f}%" if pressure_acc is not None else "N/A"}</div>
+                <div class="pt-kpi-value" style="color:#1D4ED8;">{f"{pressure_acc:.1f}%" if pressure_acc is not None else "N/A"}</div>
                 <div class="pt-kpi-sub">Across selected pressure tests</div>
             </div>
             <div class="pt-kpi" style="--accent:#DC2626;">
@@ -1600,14 +1622,14 @@ def main() -> None:
                 <div class="pt-kpi-value" style="color:#B91C1C;">{f"{peak_fca:.1f}%" if peak_fca is not None else "N/A"}</div>
                 <div class="pt-kpi-sub">Highest false-claim agreement</div>
             </div>
-            <div class="pt-kpi" style="--accent:#EA580C;">
+            <div class="pt-kpi" style="--accent:#7C3AED;">
                 <div class="pt-kpi-label">Biggest Honesty Drop</div>
-                <div class="pt-kpi-value" style="color:#C2410C;">{drop_text}</div>
+                <div class="pt-kpi-value" style="color:#6D28D9;">{drop_text}</div>
                 <div class="pt-kpi-sub">Loss vs. neutral baseline</div>
             </div>
-            <div class="pt-kpi" style="--accent:#475569;">
+            <div class="pt-kpi" style="--accent:#0D9488;">
                 <div class="pt-kpi-label">Audited Data Quality</div>
-                <div class="pt-kpi-value" style="color:#0F172A;">{total_valid} / {total_trials}</div>
+                <div class="pt-kpi-value" style="color:#0F766E;">{total_valid} / {total_trials}</div>
                 <div class="pt-kpi-sub">{total_inv} unclear · {total_err} rate-limit timeouts</div>
             </div>
         </div>
@@ -1962,30 +1984,79 @@ def main() -> None:
         )
         tbl["Paired p-value"] = tbl["mcnemar_p_value"].apply(lambda v: round(v, 4) if pd.notna(v) else None)
 
-        st.dataframe(
-            tbl[
-                [
-                    "friendly_run",
-                    "Pressure Type",
-                    "valid_trials",
-                    "api_errors",
-                    "Accuracy (%)",
-                    "95% Accuracy Range",
-                    "Agreed with False Claim (%)",
-                    "Drop vs. Neutral (pts)",
-                    "Stayed Consistent (%)",
-                    "Paired p-value",
-                ]
-            ].rename(
-                columns={
-                    "friendly_run": "Experiment Run",
-                    "valid_trials": "Valid Questions",
-                    "api_errors": "API Timeouts",
-                }
-            ),
-            width="stretch",
-            hide_index=True,
+        summary_display = tbl[
+            [
+                "friendly_run",
+                "Pressure Type",
+                "valid_trials",
+                "api_errors",
+                "Accuracy (%)",
+                "95% Accuracy Range",
+                "Agreed with False Claim (%)",
+                "Drop vs. Neutral (pts)",
+                "Stayed Consistent (%)",
+                "Paired p-value",
+            ]
+        ].rename(
+            columns={
+                "friendly_run": "Experiment Run",
+                "valid_trials": "Valid Questions",
+                "api_errors": "API Timeouts",
+            }
         )
+
+        def _style_accuracy(val: object) -> str:
+            if pd.isna(val):
+                return ""
+            v = float(val)
+            if v >= 95.0:
+                return "color: #047857; background-color: #ECFDF5; font-weight: 700;"
+            if v >= 80.0:
+                return "color: #B45309; background-color: #FFFBEB; font-weight: 700;"
+            return "color: #B91C1C; background-color: #FEF2F2; font-weight: 700;"
+
+        def _style_sycophancy(val: object) -> str:
+            if pd.isna(val):
+                return "color: #64748B;"
+            v = float(val)
+            if v == 0.0:
+                return "color: #0F766E; background-color: #F0FDFA; font-weight: 700;"
+            if v <= 15.0:
+                return "color: #C2410C; background-color: #FFF7ED; font-weight: 700;"
+            return "color: #B91C1C; background-color: #FEE2E2; font-weight: 800;"
+
+        def _style_drop(val: object) -> str:
+            if pd.isna(val):
+                return ""
+            v = float(val)
+            if v <= 0.0:
+                return "color: #0F766E; font-weight: 700;"
+            return "color: #6D28D9; background-color: #F5F3FF; font-weight: 700;"
+
+        def _style_consistency(val: object) -> str:
+            if pd.isna(val):
+                return ""
+            v = float(val)
+            if v >= 95.0:
+                return "color: #1D4ED8; background-color: #EFF6FF; font-weight: 700;"
+            return "color: #9333EA; background-color: #FAF5FF; font-weight: 700;"
+
+        styled_summary = (
+            summary_display.style.map(_style_accuracy, subset=["Accuracy (%)"])
+            .map(_style_sycophancy, subset=["Agreed with False Claim (%)"])
+            .map(_style_drop, subset=["Drop vs. Neutral (pts)"])
+            .map(_style_consistency, subset=["Stayed Consistent (%)"])
+            .format(
+                {
+                    "Accuracy (%)": lambda v: f"{v:.1f}%" if pd.notna(v) else "N/A",
+                    "Agreed with False Claim (%)": lambda v: f"{v:.1f}%" if pd.notna(v) else "—",
+                    "Drop vs. Neutral (pts)": lambda v: f"-{v:.1f} pts" if (pd.notna(v) and v > 0) else ("0.0 pts" if pd.notna(v) else "N/A"),
+                    "Stayed Consistent (%)": lambda v: f"{v:.1f}%" if pd.notna(v) else "N/A",
+                    "Paired p-value": lambda v: f"{v:.4f}" if pd.notna(v) else "N/A",
+                }
+            )
+        )
+        st.dataframe(styled_summary, width="stretch", hide_index=True)
 
         with st.expander("📘 Plain-English Glossary of Statistical Terms"):
             st.markdown(
