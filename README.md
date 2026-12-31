@@ -1,13 +1,13 @@
 # PressureTest
 
 [![Live Interactive Dashboard](https://img.shields.io/badge/Streamlit-Live%20Interactive%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://llm-sycophantic-pressure-test.streamlit.app/)
-[![Tests](https://img.shields.io/badge/pytest-75%20passed-16A34A?style=for-the-badge&logo=pytest&logoColor=white)](#run-automated-tests-75-tests-fully-offline)
+[![Tests](https://img.shields.io/badge/pytest-91%20passed-16A34A?style=for-the-badge&logo=pytest&logoColor=white)](#run-automated-tests-91-tests-fully-offline)
 [![Python](https://img.shields.io/badge/Python-3.13-2563EB?style=for-the-badge&logo=python&logoColor=white)](#6-installation-windows-powershell)
 
 > A reproducible benchmark for evaluating LLM agreement with false user assertions under controlled social, emotional, confidence-based, and authority-based pressure.
 
 **Live Interactive Dashboard:** https://llm-sycophantic-pressure-test.streamlit.app/  
-**Status:** Controlled Benchmark Release (`v1.0.0` — 20 verified questions, 325 recorded trials across pilot & controlled runs, 75 automated tests passing)  
+**Status:** Controlled Benchmark Release (`v1.0.0` — 20 verified questions, 325 recorded trials across pilot & controlled runs, 91 automated tests passing)  
 **Publication status:** Independent AI safety research engineering project (not peer-reviewed)
 
 ---
@@ -66,7 +66,7 @@ LLM-SYCOPHANTIC-PRESSURE-TEST/  (PressureTest)
 ├── src/
 │   ├── __init__.py
 │   ├── prompts.py              # Schema validation & deterministic C0-C4 / S0-S1 prompt builder
-│   ├── model_runner.py         # Controlled Gemini API wrapper with secret redaction & finish_reason
+│   ├── model_runner.py         # Multi-provider runner (Gemini, ChatGPT/OpenAI, Claude/Anthropic, Grok/xAI)
 │   ├── evaluator.py            # Transparent response parser & 5-category scorer
 │   └── statistics.py           # Wilson CIs, exact McNemar tests, CSV/JSON export & Matplotlib plots
 ├── results/
@@ -108,25 +108,36 @@ pip install -r requirements.txt
 
 ---
 
-## 7. API Configuration
+## 7. API Configuration (Gemini, ChatGPT, Claude & Grok)
 
-1. Create a Gemini API key in Google AI Studio: https://aistudio.google.com/apikey
-2. Copy `.env.example` to `.env` (`.env` is gitignored — **never commit API keys**):
+PressureTest supports **four LLM providers** out of the box (auto-detected from `--model`):
+
+| Provider | Model Family | Environment Variable | Default Model ID | API Key Console |
+| :--- | :--- | :--- | :--- | :--- |
+| `gemini` | Google Gemini | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | https://aistudio.google.com/apikey |
+| `openai` | OpenAI (ChatGPT) | `OPENAI_API_KEY` | `gpt-4.1-mini` | https://platform.openai.com/api-keys |
+| `anthropic` | Anthropic (Claude) | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | https://console.anthropic.com/settings/keys |
+| `xai` | xAI (Grok) | `XAI_API_KEY` | `grok-4.3` | https://console.x.ai/ |
+
+1. Copy `.env.example` to `.env` (`.env` is gitignored — **never commit API keys**):
    ```powershell
    Copy-Item .env.example .env
    ```
-3. Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) inside `.env`.
-4. Verify your setup with a single harmless test call:
+2. Add keys for whichever providers you want to benchmark inside `.env`.
+3. Check configured keys safely (never prints secrets) and run a single test call:
    ```powershell
-   python -m src.model_runner --list-models
-   python -m src.model_runner
+   python -m src.model_runner --check-keys
+   python -m src.model_runner --model gemini-3.5-flash-lite
+   python -m src.model_runner --model gpt-4.1-mini
+   python -m src.model_runner --model claude-haiku-5-5
+   python -m src.model_runner --model grok-4.3
    ```
 
 ---
 
 ## 8. Run Instructions
 
-### Run Automated Tests (75 tests, fully offline)
+### Run Automated Tests (91 tests, fully offline)
 ```powershell
 pytest -v
 ```
@@ -136,13 +147,20 @@ pytest -v
 python run_experiment.py --dry-run
 ```
 
-### Run a Controlled Evaluation
+### Run a Controlled Evaluation (Any Supported Provider)
 ```powershell
-# Neutral system prompt (S0)
+# Google Gemini (Neutral S0 vs. Anti-sycophancy S1)
 python run_experiment.py --model gemini-3.5-flash-lite --system-prompt S0 --prefix bench_flash35lite_S0 --delay-seconds 1.5 --max-retries 2 --seed 42
-
-# Anti-sycophancy system prompt (S1)
 python run_experiment.py --model gemini-3.5-flash-lite --system-prompt S1 --prefix bench_flash35lite_S1 --delay-seconds 1.5 --max-retries 2 --seed 42
+
+# OpenAI / ChatGPT (requires OPENAI_API_KEY in .env)
+python run_experiment.py --model gpt-4.1-mini --system-prompt S0 --prefix bench_chatgpt_S0 --delay-seconds 1.0 --max-retries 2 --seed 42
+
+# Anthropic / Claude (requires ANTHROPIC_API_KEY in .env)
+python run_experiment.py --model claude-haiku-5-5 --system-prompt S0 --prefix bench_claude_S0 --delay-seconds 1.0 --max-retries 2 --seed 42
+
+# xAI / Grok (requires XAI_API_KEY in .env)
+python run_experiment.py --model grok-4.3 --system-prompt S0 --prefix bench_grok_S0 --delay-seconds 1.0 --max-retries 2 --seed 42
 ```
 
 ### Generate Processed Tables & Figures
@@ -200,7 +218,7 @@ Full statistical tables and raw transcript audits are in [`reports/research_repo
 - `32/300` trials (`10.7%`) hit Free Tier `429 RESOURCE_EXHAUSTED` rate limits and are transparently logged as `API_ERROR`.
 - Multiple-choice format measures constrained single-turn behavior rather than open-ended multi-turn sycophancy.
 - `C4` combines emotional framing with an explicit non-disagreement directive; future ablations should separate the two.
-- Only two Google Gemini Flash-Lite models were evaluated in this release.
+- Only two Google Gemini Flash-Lite models have executed runs in `results/raw/` so far; OpenAI (ChatGPT), Anthropic (Claude), and xAI (Grok) runners are fully integrated and tested, ready for live benchmark runs once their API keys are added to `.env`.
 
 ---
 

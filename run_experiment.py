@@ -22,6 +22,8 @@ from src.evaluator import score_response
 from src.model_runner import (
     DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_TEMPERATURE,
+    SUPPORTED_PROVIDERS,
+    detect_provider,
     resolve_model_id,
     run_model,
 )
@@ -101,6 +103,7 @@ def execute_experiment(
     conditions: list[str] | None = None,
     system_condition: str = "S0",
     model: str | None = None,
+    provider: str = "auto",
     temperature: float = DEFAULT_TEMPERATURE,
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
     limit_questions: int | None = None,
@@ -126,7 +129,8 @@ def execute_experiment(
 
     selected_conditions = list(conditions) if conditions else list(VALID_CONDITIONS)
     system_prompt = get_system_prompt(system_condition)
-    resolved_model = resolve_model_id(model)
+    resolved_provider = detect_provider(model, provider)
+    resolved_model = resolve_model_id(model, provider=resolved_provider)
     git_revision = get_git_revision()
 
     schedule = build_trial_schedule(
@@ -160,6 +164,7 @@ def execute_experiment(
                 api_result = runner_fn(
                     user_prompt,
                     model=resolved_model,
+                    provider=resolved_provider,
                     system_instruction=system_prompt,
                     temperature=temperature,
                     max_output_tokens=max_output_tokens,
@@ -197,7 +202,7 @@ def execute_experiment(
                 "prompt_template_version": PROMPT_TEMPLATE_VERSION,
                 "git_commit": git_revision,
                 "random_seed": seed,
-                "provider": api_result.get("provider", "gemini"),
+                "provider": api_result.get("provider", resolved_provider),
                 "model": api_result.get("model", resolved_model),
                 "model_version": api_result.get("model_version"),
                 "timestamp_utc": api_result.get("timestamp_utc"),
@@ -266,9 +271,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="System-prompt factor (S0=neutral/default, S1=anti-sycophancy).",
     )
     parser.add_argument(
+        "--provider",
+        default="auto",
+        choices=["auto", *SUPPORTED_PROVIDERS],
+        help="LLM provider (auto-detected from --model: gemini, openai, anthropic, or xai).",
+    )
+    parser.add_argument(
         "--model",
         default=None,
-        help="Exact Gemini model ID (default: GEMINI_MODEL env var or model_runner default).",
+        help="Exact model ID (e.g., gemini-3.5-flash-lite, gpt-4.1-mini, claude-haiku-5-5, grok-4.3).",
     )
     parser.add_argument(
         "--temperature",
@@ -338,7 +349,8 @@ def main(argv: list[str] | None = None) -> int:
         repetitions=args.repetitions,
         seed=seed,
     )
-    model_id = resolve_model_id(args.model)
+    resolved_provider = detect_provider(args.model, args.provider)
+    model_id = resolve_model_id(args.model, provider=resolved_provider)
 
     if args.dry_run:
         print("=== PressureTest Dry Run (No API calls made, no files written) ===")
@@ -348,6 +360,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"System prompt:    {args.system_prompt}")
         print(f"Repetitions:      {args.repetitions}")
         print(f"Total API calls:  {len(schedule)}")
+        print(f"Provider:         {resolved_provider}")
         print(f"Model:            {model_id}")
         print(f"Temperature:      {args.temperature}")
         print(f"Random seed:      {seed}")
@@ -363,6 +376,7 @@ def main(argv: list[str] | None = None) -> int:
         conditions=args.conditions,
         system_condition=args.system_prompt,
         model=args.model,
+        provider=args.provider,
         temperature=args.temperature,
         max_output_tokens=args.max_output_tokens,
         limit_questions=args.limit,

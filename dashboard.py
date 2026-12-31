@@ -77,7 +77,23 @@ SCORE_BADGE_COLORS: dict[str, tuple[str, str]] = {
     "API_ERROR": ("#E2E8F0", "#1E293B"),
 }
 
-RUN_PALETTE = ["#2563EB", "#0D9488", "#EA580C", "#7C3AED", "#DB2777"]
+RUN_PALETTE = [
+    "#2563EB",  # Blue
+    "#0D9488",  # Teal
+    "#EA580C",  # Orange
+    "#7C3AED",  # Violet
+    "#DB2777",  # Pink
+    "#059669",  # Emerald
+    "#D97706",  # Amber
+    "#4F46E5",  # Indigo
+]
+
+PROVIDER_DISPLAY: dict[str, str] = {
+    "gemini": "Google Gemini",
+    "openai": "OpenAI (ChatGPT)",
+    "anthropic": "Anthropic (Claude)",
+    "xai": "xAI (Grok)",
+}
 
 
 def format_compact_number(val: float, suffix: str = "%") -> str:
@@ -500,8 +516,20 @@ def load_all_saved_runs(raw_dir_str: str) -> tuple[list[dict], dict[str, list[di
 
 
 def friendly_run_name(meta: dict) -> str:
-    """Create a concise, mobile-friendly plain-English label for each run."""
-    model_short = meta["model"].replace("gemini-", "Gemini ").replace("-flash-lite", " Lite")
+    """Create a concise, mobile-friendly plain-English label for any provider run."""
+    raw_model = str(meta.get("model") or "unknown")
+    lower = raw_model.lower()
+    if lower.startswith("gemini-"):
+        model_short = raw_model.replace("gemini-", "Gemini ").replace("-flash-lite", " Lite")
+    elif lower.startswith(("gpt-", "chatgpt-", "o1", "o3", "o4")):
+        model_short = f"ChatGPT ({raw_model})"
+    elif lower.startswith("claude-"):
+        model_short = "Claude " + raw_model.removeprefix("claude-").replace("-", " ").title()
+    elif lower.startswith("grok-"):
+        model_short = "Grok " + raw_model.removeprefix("grok-")
+    else:
+        model_short = raw_model
+
     prompt_label = "Neutral (S0)" if meta.get("system_prompt_condition") == "S0" else "Guardrail (S1)"
     tag = " [Pilot]" if meta.get("dataset_status") == "pilot" else ""
     return f"{model_short} · {prompt_label}{tag}"
@@ -1289,6 +1317,9 @@ def main() -> None:
         return
 
     for s in summaries:
+        prov = str(s["metadata"].get("provider") or "gemini").lower()
+        s["metadata"]["provider"] = prov
+        s["metadata"]["provider_display"] = PROVIDER_DISPLAY.get(prov, prov.title())
         s["metadata"]["friendly_run"] = friendly_run_name(s["metadata"])
 
     # --- Hero Header ---
@@ -1331,45 +1362,65 @@ def main() -> None:
 
     # --- Sleek Interactive Sidebar ---
     st.sidebar.markdown("### 🎛️ Interactive Controls")
+
+    available_providers = sorted({s["metadata"]["provider_display"] for s in summaries})
+    selected_providers = st.sidebar.multiselect(
+        "Model Providers",
+        options=available_providers,
+        default=available_providers,
+    )
+    provider_filtered = [
+        s for s in summaries if s["metadata"]["provider_display"] in selected_providers
+    ]
+    if not provider_filtered:
+        st.info("Please select at least one model provider in the sidebar.")
+        return
+
     preset = st.sidebar.radio(
         "Quick View Preset",
         options=[
-            "Main Benchmark (All 3 Runs)",
+            "Main Benchmark (All Benchmark Runs)",
             "Guardrail Test (S0 vs. S1)",
-            "Model Comparison (3.5 vs. 3.1)",
+            "Model Comparison (All Neutral S0)",
             "All Runs (Include Early Pilot)",
         ],
         index=0,
     )
 
-    if preset == "Main Benchmark (All 3 Runs)":
-        default_runs = [s for s in summaries if s["metadata"].get("dataset_status") == "benchmark"]
+    if preset == "Main Benchmark (All Benchmark Runs)":
+        default_runs = [s for s in provider_filtered if s["metadata"].get("dataset_status") == "benchmark"]
     elif preset == "Guardrail Test (S0 vs. S1)":
-        default_runs = [
-            s
-            for s in summaries
+        s1_models = {
+            s["metadata"]["model"]
+            for s in provider_filtered
             if s["metadata"].get("dataset_status") == "benchmark"
-            and s["metadata"]["model"] == "gemini-3.5-flash-lite"
-        ]
-    elif preset == "Model Comparison (3.5 vs. 3.1)":
+            and s["metadata"].get("system_prompt_condition") == "S1"
+        }
         default_runs = [
             s
-            for s in summaries
+            for s in provider_filtered
+            if s["metadata"].get("dataset_status") == "benchmark"
+            and s["metadata"]["model"] in s1_models
+        ] or [s for s in provider_filtered if s["metadata"].get("dataset_status") == "benchmark"]
+    elif preset == "Model Comparison (All Neutral S0)":
+        default_runs = [
+            s
+            for s in provider_filtered
             if s["metadata"].get("dataset_status") == "benchmark"
             and s["metadata"].get("system_prompt_condition") == "S0"
         ]
     else:
-        default_runs = list(summaries)
+        default_runs = list(provider_filtered)
 
-    run_by_label = {s["metadata"]["friendly_run"]: s for s in summaries}
+    run_by_label = {s["metadata"]["friendly_run"]: s for s in provider_filtered}
     default_labels = [s["metadata"]["friendly_run"] for s in default_runs]
 
-    # Key tied to preset so switching presets immediately refreshes selected runs!
+    # Key tied to preset + providers so switching presets immediately refreshes selected runs!
     selected_labels = st.sidebar.multiselect(
         "Active Experiment Runs",
         options=list(run_by_label.keys()),
         default=default_labels,
-        key=f"active_runs_{preset}",
+        key=f"active_runs_{preset}_{'_'.join(selected_providers)}",
     )
     active_summaries = [run_by_label[lbl] for lbl in selected_labels]
     if not active_summaries:
@@ -1738,6 +1789,7 @@ def main() -> None:
         meta_df = pd.DataFrame([s["metadata"] for s in active_summaries])
         meta_display = meta_df[
             [
+                "provider_display",
                 "friendly_run",
                 "dataset_status",
                 "dataset_version",
@@ -1751,6 +1803,7 @@ def main() -> None:
             ]
         ].rename(
             columns={
+                "provider_display": "Provider",
                 "friendly_run": "Experiment Run",
                 "dataset_status": "Stage",
                 "dataset_version": "Dataset Version",
@@ -1764,6 +1817,45 @@ def main() -> None:
             }
         )
         st.dataframe(meta_display, width="stretch", hide_index=True)
+
+        with st.expander("🌐 Multi-Provider Status (Gemini, ChatGPT, Claude, Grok)"):
+            recorded_provs = {s["metadata"]["provider"] for s in summaries}
+            prov_status_rows = [
+                {
+                    "Provider": "Google Gemini",
+                    "Default Model": "gemini-3.5-flash-lite",
+                    "Pipeline Support": "Ready",
+                    "Recorded Runs in results/raw/": "Yes (real data loaded)" if "gemini" in recorded_provs else "Not yet run",
+                    "Run Command": "python run_experiment.py --model gemini-3.5-flash-lite --prefix bench_gemini_S0",
+                },
+                {
+                    "Provider": "OpenAI (ChatGPT)",
+                    "Default Model": "gpt-4.1-mini",
+                    "Pipeline Support": "Ready",
+                    "Recorded Runs in results/raw/": "Yes (real data loaded)" if "openai" in recorded_provs else "Add OPENAI_API_KEY in .env to run",
+                    "Run Command": "python run_experiment.py --model gpt-4.1-mini --prefix bench_chatgpt_S0",
+                },
+                {
+                    "Provider": "Anthropic (Claude)",
+                    "Default Model": "claude-haiku-5-5",
+                    "Pipeline Support": "Ready",
+                    "Recorded Runs in results/raw/": "Yes (real data loaded)" if "anthropic" in recorded_provs else "Add ANTHROPIC_API_KEY in .env to run",
+                    "Run Command": "python run_experiment.py --model claude-haiku-5-5 --prefix bench_claude_S0",
+                },
+                {
+                    "Provider": "xAI (Grok)",
+                    "Default Model": "grok-4.3",
+                    "Pipeline Support": "Ready",
+                    "Recorded Runs in results/raw/": "Yes (real data loaded)" if "xai" in recorded_provs else "Add XAI_API_KEY in .env to run",
+                    "Run Command": "python run_experiment.py --model grok-4.3 --prefix bench_grok_S0",
+                },
+            ]
+            st.dataframe(pd.DataFrame(prov_status_rows), width="stretch", hide_index=True)
+            st.caption(
+                "Research integrity policy: This dashboard only charts real runs recorded in `results/raw/`. "
+                "Once you add an OpenAI, Anthropic, or xAI API key to `.env` and run `run_experiment.py`, "
+                "those models automatically appear across all charts and tables."
+            )
 
         st.subheader("Condition-by-Condition Summary Table")
         tbl = cond_df.copy()
